@@ -7,6 +7,8 @@ import os
 import sys
 import argparse
 import numpy as np
+
+sys.path.append("/home/work/robosuite")
 import robosuite as suite
 from robosuite import load_controller_config
 

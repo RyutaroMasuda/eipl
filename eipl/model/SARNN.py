@@ -41,38 +41,37 @@ class SARNN(nn.Module):
         self.k_dim = k_dim
         activation = nn.LeakyReLU(negative_slope=0.3)
 
-        sub_im_size = [
-            im_size[0] - 3 * (kernel_size - 1),
-            im_size[1] - 3 * (kernel_size - 1),
-        ]
+        # 一時的にimage encoderだけ作って出力サイズを計算
+        dummy = torch.zeros(1, 3, im_size[0], im_size[1])
+        im_encoder_tmp = nn.Sequential(
+            nn.Conv2d(3, 16, 3, 1, 0),
+            activation,
+            nn.Conv2d(16, 32, 3, 1, 0),
+            activation,
+            nn.Conv2d(32, self.k_dim, 3, 1, 0),
+            activation,
+        )
+        with torch.no_grad():
+            out = im_encoder_tmp(dummy)
+        sub_im_size = [out.shape[2], out.shape[3]]  # height, width
+
         self.temperature = temperature
         self.heatmap_size = heatmap_size
 
         # Positional Encoder
         self.pos_encoder = nn.Sequential(
-            nn.Conv2d(3, 16, 3, 1, 0),  # Convolutional layer 1
-            activation,
-            nn.Conv2d(16, 32, 3, 1, 0),  # Convolutional layer 2
-            activation,
-            nn.Conv2d(32, self.k_dim, 3, 1, 0),  # Convolutional layer 3
-            activation,
+            *im_encoder_tmp,
             SpatialSoftmax(
-                width=sub_im_size[0],
-                height=sub_im_size[1],
+                width=sub_im_size[1], 
+                height=sub_im_size[0], 
                 temperature=self.temperature,
                 normalized=True,
-            ),  # Spatial Softmax layer
+            ), # Spatial Softmax layer
         )
 
-        # Image Encoder
-        self.im_encoder = nn.Sequential(
-            nn.Conv2d(3, 16, 3, 1, 0),  # Convolutional layer 1
-            activation,
-            nn.Conv2d(16, 32, 3, 1, 0),  # Convolutional layer 2
-            activation,
-            nn.Conv2d(32, self.k_dim, 3, 1, 0),  # Convolutional layer 3
-            activation,
-        )
+        # Image Encoder（同じく同じ構造で再利用）
+        self.im_encoder = im_encoder_tmp
+
 
         rec_in = joint_dim + self.k_dim * 2
         self.rec = nn.LSTMCell(rec_in, rec_dim)  # LSTM cell

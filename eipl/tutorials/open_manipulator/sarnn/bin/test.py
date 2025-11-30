@@ -12,6 +12,8 @@ import matplotlib.animation as anim
 from eipl.data import SampleDownloader, WeightDownloader
 from eipl.utils import restore_args, tensor2numpy, deprocess_img, normalization
 from eipl.model import SARNN
+from matplotlib.animation import FFMpegWriter
+from matplotlib.animation import PillowWriter          # ← 先頭インポート欄に追加
 
 # argument parser
 parser = argparse.ArgumentParser()
@@ -58,7 +60,7 @@ model = SARNN(
     k_dim=params["k_dim"],
     heatmap_size=params["heatmap_size"],
     temperature=params["temperature"],
-    im_size=[64, 64],
+    im_size=[128, 128],
 )
 
 if params["compile"]:
@@ -70,7 +72,7 @@ model.load_state_dict(ckpt["model_state_dict"])
 model.eval()
 
 # Inference
-img_size = 64
+img_size = 128
 image_list, joint_list = [], []
 enc_pts_list, dec_pts_list = [], []
 state = None
@@ -149,7 +151,7 @@ def anim_update(i):
 
 
 ani = anim.FuncAnimation(fig, anim_update, interval=int(np.ceil(T / 10)), frames=T)
-ani.save("./output/SARNN_{}_{}.gif".format(params["tag"], idx))
+ani.save("./output/SARNN_{}_{}.gif".format(params["tag"], idx),writer="PillowWriter")
 
 # If an error occurs in generating the gif animation, change the writer (imagemagick/ffmpeg).
-# ani.save("./output/SARNN_{}_{}_{}.gif".format(params["tag"], idx, args.input_param), writer="ffmpeg")
+#ani.save("./output/SARNN_{}_{}_{}.gif".format(params["tag"], idx, args.input_param), writer="ffmpeg")

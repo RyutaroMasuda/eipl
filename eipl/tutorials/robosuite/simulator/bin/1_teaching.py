@@ -7,9 +7,12 @@ import os
 import sys
 import argparse
 import numpy as np
+import ipdb
 
-import robosuite as suite
+sys.path.append("/home/work/robosuite")
 from robosuite import load_controller_config
+# from robosuite import load_composite_controller_config, load_part_controller_config
+import robosuite as suite
 
 sys.path.append("./libs")
 from environment import cube
@@ -106,7 +109,7 @@ def main(env, nloop=600, save_dir="./data/test"):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--pos", type=float, default=0.0)
-    parser.add_argument("--nloop", type=int, default=600)
+    parser.add_argument("--nloop", type=int, default=1000)
     parser.add_argument("--ep_dir", type=str, default="./data/raw_data/test")
     args = parser.parse_args()
 

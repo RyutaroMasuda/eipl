@@ -9,8 +9,11 @@ import sys
 import torch
 import argparse
 import numpy as np
+
+sys.path.append("/home/masuda/work/eipl")
 import robosuite as suite
 from robosuite import load_controller_config
+
 from eipl.model import SARNN
 from eipl.utils import tensor2numpy, normalization, deprocess_img, restore_args
 

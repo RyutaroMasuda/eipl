@@ -13,6 +13,7 @@ from eipl.data import SampleDownloader, WeightDownloader
 from eipl.model import SARNN
 from eipl.utils import normalization
 from eipl.utils import restore_args, tensor2numpy, deprocess_img, resize_img
+from matplotlib.animation import PillowWriter 
 
 
 # argument parser
@@ -60,6 +61,7 @@ model = SARNN(
     k_dim=params["k_dim"],
     heatmap_size=params["heatmap_size"],
     temperature=params["temperature"],
+    im_size=[64, 64], 
 )
 
 if params["compile"]:
@@ -71,7 +73,7 @@ model.load_state_dict(ckpt["model_state_dict"])
 model.eval()
 
 # Inference
-img_size = 128
+img_size = 64
 image_list, joint_list = [], []
 enc_pts_list, dec_pts_list = [], []
 state = None
@@ -158,7 +160,8 @@ def anim_update(i):
 
 
 ani = anim.FuncAnimation(fig, anim_update, interval=int(np.ceil(T / 10)), frames=T)
-ani.save("./output/SARNN_{}_{}_{}.gif".format(params["tag"], idx, args.input_param))
+ani.save("./output/SARNN_{}_{}_{}.gif".format(params["tag"], idx, args.input_param),
+         writer=PillowWriter(fps=15))
 
 # If an error occurs in generating the gif animation or mp4, change the writer (imagemagick/ffmpeg).
 # ani.save("./output/PCA_SARNN_{}.gif".format(params["tag"]), writer="imagemagick")

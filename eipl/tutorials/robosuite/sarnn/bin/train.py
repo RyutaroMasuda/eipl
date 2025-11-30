@@ -12,6 +12,7 @@ from tqdm import tqdm
 import torch.optim as optim
 from collections import OrderedDict
 from torch.utils.tensorboard import SummaryWriter
+sys.path.append("/home/masuda/work/eipl/")
 from eipl.model import SARNN
 from eipl.data import MultimodalDataset
 from eipl.utils import EarlyStopping, check_args, set_logdir, normalization

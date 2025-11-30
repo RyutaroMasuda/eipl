@@ -5,12 +5,14 @@
 
 import argparse
 import os
+import sys
 
 import matplotlib.animation as anim
 import matplotlib.pylab as plt
 import numpy as np
 import torch
 
+sys.path.append("/home/masuda/work/eipl/")
 from eipl.model import SARNN
 from eipl.utils import deprocess_img, normalization, restore_args, tensor2numpy
 

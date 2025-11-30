@@ -4,3 +4,5 @@ from .CAEBN import *
 from .CNNRNN import *
 from .CNNRNNLN import *
 from .SARNN import *
+from .TACTILE_SARNN import *
+from .TACTILE_SARNN_3ch import *
